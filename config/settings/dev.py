@@ -21,12 +21,6 @@ DATABASES = {
     }
 }
 
-CACHES = {
-    "default":{
-        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
-        "LOCATION": "unique",
-    }
-}
 
 LOGGING = deepcopy(LOGGING)
 LOGGING["loggers"]["djnago"]["level"] = "DEBUG"
