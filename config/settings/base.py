@@ -1,7 +1,7 @@
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 from config.logging import LOGGING
 
@@ -9,7 +9,7 @@ import os
 from dotenv import load_dotenv
 
 ENV = os.getenv("DJANGO_ENV", "dev")
-load_dotenv(ENV, f".env.{ENV}")
+load_dotenv(BASE_DIR / f".env.{ENV}")
 
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
 
@@ -124,3 +124,4 @@ CELERY_TIMEZONE = "UTC"
 CELERY_TASK_TRACK_STARTED = True
 CELERY_TASK_TIME_LIMIT = 120
 CELERY_TASK_SOFT_TIME_LIMIT = 90
+
