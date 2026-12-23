@@ -23,7 +23,7 @@ DATABASES = {
 
 
 LOGGING = deepcopy(LOGGING)
-LOGGING["loggers"]["djnago"]["level"] = "DEBUG"
+LOGGING["loggers"]["django"]["level"] = "DEBUG"
 LOGGING["loggers"]["apps"]["level"] = "DEBUG"
 
 

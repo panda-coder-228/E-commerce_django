@@ -4,7 +4,7 @@ from celery import Celery
 
 ENV = os.getenv("DJANGO_ENV", "dev")
 
-os.environ.setdefault("DJANGO_SETTING_MODULE", f"config.settings.{ENV}")
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", f"config.settings.{ENV}")
 
 app = Celery("config")
 
@@ -13,4 +13,4 @@ app.config_from_object(
     namespace="CELERY"
 )
 
-app.autodiscover_tasks
+app.autodiscover_tasks()

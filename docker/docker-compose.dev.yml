@@ -1,9 +1,9 @@
 services:
   web:
-    build:
-      context: . .
+    build: 
+      context: ..
       dockerfile: docker/Dockerfile.dev
-    container_name: app_django_main
+    container_name: app_django_dev
     restart: always
     command: >
       sh -c "
@@ -11,48 +11,54 @@ services:
       "
     env_file:
       - ../.env.dev
-    ports:
-      - "8000:8000"
     volumes:
       - ../:/app
+    ports:
+      - "8000:8000"
     depends_on:
       db:
         condition: service_healthy
   db:
     image: postgres:16
-    container_name: db_postgres_app_dev
+    container_name: db_shop_dev
     restart: always
-    env_file:
-      - ../.env.dev
     ports:
       - "5433:5432"
+    env_file:
+      - ../.env.dev
     volumes:
-      - "postgres_data:/var/lib/postgresql/data"
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "user_dev", "-d", "my_db-dev"]
-      timeout: 10s
+      test: ["CMD", "pg_isready", "-U", "user_dev", "-d", "my_db_dev"]
+      interval: 10s
+      timeout: 5s
       retries: 5
-      start_period: 5s
   redis:
     image: redis:7
-    container_name: shop_redis
+    container_name: redis_for_dev
+    restart: always
     ports:
       - "6379:6379"
-  moilhog:
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 30s
+      retries: 5
+  mailhog:
     image: mailhog/mailhog
     container_name: send-email
     ports:
       - "1025:1025"
       - "8085:8025"
   celery_worker:
-    build:
+    build: 
       context: ..
-      dockerfile: Dockerfile.dev
-    container_name: shop_celery_worker
+      dockerfile: docker/Dockerfile.dev
     restart: always
+    container_name: celery_worker_app
     command: celery -A config worker -l info
     env_file:
-      - .env.dev
+      - ../.env.dev
     volumes:
       - ../:/app
     depends_on:
@@ -60,24 +66,17 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-
   celery_beat:
-    build:
-      context: .
-      dockerfile: Dockerfile.dev
-    container_name: shop_celery_beat
+    build: 
+      context: ..
+      dockerfile: docker/Dockerfile.dev
+    container_name: celery_beat_app
     restart: always
     command: celery -A config beat -l info
     env_file:
-      - .env.dev
+      - ../.env.dev
     volumes:
-      - .:/app
-    depends_on:
-      db:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
+      - ../:/app
 
 volumes:
   postgres_data:
-  
