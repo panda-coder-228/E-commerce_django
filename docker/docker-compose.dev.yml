@@ -1,0 +1,83 @@
+services:
+  web:
+    build:
+      context: . .
+      dockerfile: docker/Dockerfile.dev
+    container_name: app_django_main
+    restart: always
+    command: >
+      sh -c "
+        python manage.py runserver 0.0.0.0:8000
+      "
+    env_file:
+      - ../.env.dev
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../:/app
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:16
+    container_name: db_postgres_app_dev
+    restart: always
+    env_file:
+      - ../.env.dev
+    ports:
+      - "5433:5432"
+    volumes:
+      - "postgres_data:/var/lib/postgresql/data"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "user_dev", "-d", "my_db-dev"]
+      timeout: 10s
+      retries: 5
+      start_period: 5s
+  redis:
+    image: redis:7
+    container_name: shop_redis
+    ports:
+      - "6379:6379"
+  moilhog:
+    image: mailhog/mailhog
+    container_name: send-email
+    ports:
+      - "1025:1025"
+      - "8085:8025"
+  celery_worker:
+    build:
+      context: ..
+      dockerfile: Dockerfile.dev
+    container_name: shop_celery_worker
+    restart: always
+    command: celery -A config worker -l info
+    env_file:
+      - .env.dev
+    volumes:
+      - ../:/app
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  celery_beat:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: shop_celery_beat
+    restart: always
+    command: celery -A config beat -l info
+    env_file:
+      - .env.dev
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  
