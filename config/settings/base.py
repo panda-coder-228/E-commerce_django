@@ -13,6 +13,14 @@ load_dotenv(BASE_DIR / f".env.{ENV}")
 
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
 
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        "DJANGO_CSRF_TRUSTED_ORIGINS", ""
+    ).split(",")
+    if origin.strip()
+]
+
 # Application definition
 
 INSTALLED_APPS = [
